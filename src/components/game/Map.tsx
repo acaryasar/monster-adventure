@@ -2,16 +2,28 @@ import { useGameStore } from '../../store/gameStore'
 import { useAuthStore } from '../../store/authStore'
 import { subscribeToOnlinePlayers, type OnlinePlayer } from '../../lib/supabase/realtime'
 import { STARTER_VILLAGE } from '../../lib/constants/maps'
+import { getCreatureById } from '../../lib/constants/creatures'
 import { useState, useEffect } from 'react'
 
 function Map() {
   const { playerPosition } = useGameStore()
   const { user } = useAuthStore()
   const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayer[]>([])
+  const [spawnedCreatures, setSpawnedCreatures] = useState<{ x: number; y: number; creatureId: string }[]>([])
 
   useEffect(() => {
     const unsubscribe = subscribeToOnlinePlayers(setOnlinePlayers)
     return unsubscribe
+  }, [])
+
+  useEffect(() => {
+    // Spawn creatures based on map spawn points
+    const creatures = STARTER_VILLAGE.creatureSpawnPoints.map(spawn => ({
+      x: spawn.x,
+      y: spawn.y,
+      creatureId: spawn.creatureId
+    }))
+    setSpawnedCreatures(creatures)
   }, [])
 
   const currentMap = STARTER_VILLAGE
@@ -24,6 +36,8 @@ function Map() {
       const otherPlayersAtPosition = onlinePlayers.filter(
         p => p.id !== user?.id && p.x === x && p.y === y
       )
+      const creatureAtPosition = spawnedCreatures.find(c => c.x === x && c.y === y)
+      const creatureData = creatureAtPosition ? getCreatureById(creatureAtPosition.creatureId) : null
 
       const getTileColor = (type: string) => {
         switch (type) {
@@ -37,6 +51,21 @@ function Map() {
         }
       }
 
+      const getCreatureEmoji = (element: string) => {
+        switch (element) {
+          case 'fire': return '🔥'
+          case 'water': return '💧'
+          case 'nature': return '🌿'
+          case 'stone': return '🪨'
+          case 'wind': return '💨'
+          case 'electric': return '⚡'
+          case 'ice': return '❄️'
+          case 'light': return '✨'
+          case 'dark': return '🌑'
+          default: return '🐾'
+        }
+      }
+
       tiles.push(
         <div
           key={`${x}-${y}`}
@@ -45,11 +74,17 @@ function Map() {
             ${getTileColor(tile?.type || 'grass')}
             ${isPlayer ? 'bg-green-300' : ''}
             ${otherPlayersAtPosition.length > 0 ? 'bg-blue-200' : ''}
+            ${creatureAtPosition ? 'bg-purple-200' : ''}
           `}
         >
           {isPlayer && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-3xl animate-bounce">🚶</div>
+            </div>
+          )}
+          {creatureData && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-2xl animate-pulse">{getCreatureEmoji(creatureData.element)}</div>
             </div>
           )}
           {otherPlayersAtPosition.length > 0 && (

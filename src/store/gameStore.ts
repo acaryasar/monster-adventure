@@ -91,7 +91,15 @@ export const useGameStore = create<GameState>((set, get) => ({
       const pokemonByRarity = POKEMON_DATA.filter((p: Pokemon) => p.rarity === rarity)
       const randomIndex = Math.floor(Math.random() * pokemonByRarity.length)
       const pokemon = pokemonByRarity[randomIndex]
-      set({ currentPokemon: pokemon, isEncounter: true })
+      
+      // Convert Pokemon to match new creature structure
+      const convertedPokemon = {
+        ...pokemon,
+        element: pokemon.element || 'nature',
+        sprite: pokemon.sprite || ''
+      }
+      
+      set({ currentPokemon: convertedPokemon, isEncounter: true })
     }
   },
 

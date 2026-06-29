@@ -178,3 +178,18 @@ export const getCreaturesByRarity = (rarity: Rarity): Creature[] => {
 export const getCreaturesByHabitat = (habitat: string): Creature[] => {
   return CREATURES.filter(creature => creature.habitat === habitat)
 }
+
+export const getRandomCreature = (habitat?: string): Creature => {
+  const availableCreatures = habitat 
+    ? getCreaturesByHabitat(habit)
+    : CREATURES
+  
+  const randomIndex = Math.floor(Math.random() * availableCreatures.length)
+  return availableCreatures[randomIndex]
+}
+
+export const getCreatureByRarity = (rarity: Rarity): Creature => {
+  const creatures = getCreaturesByRarity(rarity)
+  const randomIndex = Math.floor(Math.random() * creatures.length)
+  return creatures[randomIndex]
+}
