@@ -6,7 +6,7 @@ import { useInventoryStore } from '../../store/inventoryStore'
 import { RARITY_COLORS } from '../../lib/constants/rarity'
 import CatchAnimation from './CatchAnimation'
 
-function PokemonEncounter() {
+function CreatureEncounter() {
   const { currentPokemon, isEncounter, isCatching, catchPokemon, runAway } = useGameStore()
   const { pokeballs, usePokeball } = useInventoryStore()
 
@@ -46,8 +46,8 @@ function PokemonEncounter() {
 
           <div className="mb-4 text-left">
             <div className="mb-2">
-              <span className="font-semibold">Types: </span>
-              {currentPokemon.types.join(', ')}
+              <span className="font-semibold">Element: </span>
+              {currentPokemon.element}
             </div>
             <div className="mb-2">
               <span className="font-semibold">HP: </span>
@@ -69,7 +69,7 @@ function PokemonEncounter() {
 
           <div className="mb-4">
             <div className="flex justify-between text-sm mb-1">
-              <span>Pokeballs</span>
+              <span>Capture Orbs</span>
               <span>{pokeballs}</span>
             </div>
             <ProgressBar value={pokeballs} max={50} color="blue" />
@@ -82,10 +82,10 @@ function PokemonEncounter() {
               disabled={pokeballs === 0}
               className="flex-1"
             >
-              Yakala ({pokeballs} kaldı)
+              Catch ({pokeballs} left)
             </Button>
             <Button onClick={runAway} variant="secondary" className="flex-1">
-              Kaç
+              Run
             </Button>
           </div>
         </div>
@@ -94,4 +94,4 @@ function PokemonEncounter() {
   )
 }
 
-export default PokemonEncounter
+export default CreatureEncounter

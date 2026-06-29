@@ -3,12 +3,14 @@ import type { Direction, Position } from '../lib/types/game'
 import type { Pokemon } from '../lib/types/pokemon'
 import { getRandomRarity } from '../lib/constants/rarity'
 import { POKEMON_DATA } from '../lib/constants/pokemon'
+import { STARTER_VILLAGE } from '../lib/constants/maps'
 import { useAuthStore } from './authStore'
 import { usePokedexStore } from './pokedexStore'
 import { useInventoryStore } from './inventoryStore'
 
 interface GameState {
   playerPosition: Position
+  currentMap: string
   currentPokemon: Pokemon | null
   isEncounter: boolean
   isCatching: boolean
@@ -17,16 +19,25 @@ interface GameState {
   catchPokemon: () => Promise<void>
   runAway: () => void
   resetEncounter: () => void
+  setCurrentMap: (mapId: string) => void
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
-  playerPosition: { x: 0, y: 0 },
+  playerPosition: { x: 10, y: 10 },
+  currentMap: 'starter_village',
   currentPokemon: null,
   isEncounter: false,
   isCatching: false,
 
+  setCurrentMap: (mapId: string) => {
+    const map = mapId === 'starter_village' ? STARTER_VILLAGE : STARTER_VILLAGE
+    const spawnPoint = map.spawnPoints[0] || { x: 0, y: 0 }
+    set({ currentMap: mapId, playerPosition: spawnPoint })
+  },
+
   movePlayer: (direction: Direction) => {
     set((state) => {
+      const map = state.currentMap === 'starter_village' ? STARTER_VILLAGE : STARTER_VILLAGE
       const newPosition = { ...state.playerPosition }
 
       switch (direction) {
@@ -34,14 +45,20 @@ export const useGameStore = create<GameState>((set, get) => ({
           newPosition.y = Math.max(0, newPosition.y - 1)
           break
         case 'down':
-          newPosition.y = Math.min(14, newPosition.y + 1)
+          newPosition.y = Math.min(map.height - 1, newPosition.y + 1)
           break
         case 'left':
           newPosition.x = Math.max(0, newPosition.x - 1)
           break
         case 'right':
-          newPosition.x = Math.min(14, newPosition.x + 1)
+          newPosition.x = Math.min(map.width - 1, newPosition.x + 1)
           break
+      }
+
+      // Check collision with non-walkable tiles
+      const targetTile = map.tiles[newPosition.y]?.[newPosition.x]
+      if (targetTile && !targetTile.walkable) {
+        return state // Don't move if tile is not walkable
       }
 
       // Update online player position in database
@@ -51,7 +68,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         import('../lib/supabase/realtime').then(({ updateOnlinePlayer }) => {
           updateOnlinePlayer(user.id, username || 'Anonymous', newPosition.x, newPosition.y)
         })
-      }
+     }
 
       return { playerPosition: newPosition }
     })
@@ -86,17 +103,17 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (currentPokemon && user) {
       // Save to Supabase
       const { catchPokemon: savePokemon } = await import('../lib/supabase/pokemon')
-      const { addXP } = await import('../lib/supabase/profile')
-      const { addPokeballs } = await import('../lib/supabase/profile')
+      const { addExperience } = await import('../lib/supabase/profile')
+      const { addCoins } = await import('../lib/supabase/profile')
       
       const { data: caughtPokemon } = await savePokemon(user.id, currentPokemon.id, currentPokemon.rarity)
       
       if (caughtPokemon) {
-        // Add XP for catching
-        await addXP(user.id, 10)
+        // Add experience for catching
+        await addExperience(user.id, 10)
         
-        // Add pokeballs as reward
-        await addPokeballs(user.id, 2)
+        // Add coins as reward
+        await addCoins(user.id, 10)
         
         // Update local stores
         const pokedexStore = usePokedexStore.getState()

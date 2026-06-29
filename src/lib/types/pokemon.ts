@@ -1,9 +1,10 @@
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+export type Element = 'fire' | 'water' | 'nature' | 'stone' | 'wind' | 'electric' | 'ice' | 'light' | 'dark'
 
 export interface Pokemon {
   id: number
   name: string
-  types: string[]
+  element: Element
   sprite: string
   baseStats: {
     hp: number

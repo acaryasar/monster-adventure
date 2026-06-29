@@ -1,6 +1,7 @@
 import { useGameStore } from '../../store/gameStore'
 import { useAuthStore } from '../../store/authStore'
 import { subscribeToOnlinePlayers, type OnlinePlayer } from '../../lib/supabase/realtime'
+import { STARTER_VILLAGE } from '../../lib/constants/maps'
 import { useState, useEffect } from 'react'
 
 function Map() {
@@ -13,22 +14,36 @@ function Map() {
     return unsubscribe
   }, [])
 
-  const gridSize = 15
+  const currentMap = STARTER_VILLAGE
   const tiles = []
 
-  for (let y = 0; y < gridSize; y++) {
-    for (let x = 0; x < gridSize; x++) {
+  for (let y = 0; y < currentMap.height; y++) {
+    for (let x = 0; x < currentMap.width; x++) {
+      const tile = currentMap.tiles[y]?.[x]
       const isPlayer = playerPosition.x === x && playerPosition.y === y
       const otherPlayersAtPosition = onlinePlayers.filter(
         p => p.id !== user?.id && p.x === x && p.y === y
       )
 
+      const getTileColor = (type: string) => {
+        switch (type) {
+          case 'grass': return 'bg-green-100'
+          case 'path': return 'bg-yellow-100'
+          case 'water': return 'bg-blue-300'
+          case 'wall': return 'bg-gray-600'
+          case 'tree': return 'bg-green-700'
+          case 'house': return 'bg-orange-200'
+          default: return 'bg-green-100'
+        }
+      }
+
       tiles.push(
         <div
           key={`${x}-${y}`}
           className={`
-            relative aspect-square border border-gray-300 bg-green-100
-            ${isPlayer ? 'bg-green-200' : ''}
+            relative aspect-square border border-gray-300
+            ${getTileColor(tile?.type || 'grass')}
+            ${isPlayer ? 'bg-green-300' : ''}
             ${otherPlayersAtPosition.length > 0 ? 'bg-blue-200' : ''}
           `}
         >
@@ -49,7 +64,7 @@ function Map() {
               )}
               {otherPlayersAtPosition.length > 1 && (
                 <div className="text-xs text-white bg-black/70 px-2 py-1 rounded mt-1 whitespace-nowrap font-bold">
-                  {otherPlayersAtPosition.length} oyuncu
+                  {otherPlayersAtPosition.length} players
                 </div>
               )}
             </div>
@@ -62,22 +77,22 @@ function Map() {
   return (
     <div className="bg-gray-800 p-4 rounded-xl">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-white font-bold">🗺️ Harita</h2>
+        <h2 className="text-white font-bold">🗺️ {currentMap.name}</h2>
         <div className="text-white text-sm">
-          👥 Çevrimiçi: {onlinePlayers.length}
+          👥 Online: {onlinePlayers.length}
         </div>
       </div>
       <div
         className="grid gap-1"
         style={{
-          gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${currentMap.width}, minmax(0, 1fr))`,
           maxWidth: '600px',
         }}
       >
         {tiles}
       </div>
       <div className="mt-4 text-white text-center text-sm">
-        Hareket etmek için ok tuşlarını veya WASD kullanın
+        Use arrow keys or WASD to move
       </div>
     </div>
   )
