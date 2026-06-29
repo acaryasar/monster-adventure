@@ -3,7 +3,7 @@ import type { Direction, Position } from '../lib/types/game'
 import type { Pokemon } from '../lib/types/pokemon'
 import { getRandomRarity } from '../lib/constants/rarity'
 import { POKEMON_DATA } from '../lib/constants/pokemon'
-import { STARTER_VILLAGE } from '../lib/constants/maps'
+import { STARTER_VILLAGE, FOREST } from '../lib/constants/maps'
 import { useAuthStore } from './authStore'
 import { usePokedexStore } from './pokedexStore'
 import { useInventoryStore } from './inventoryStore'
@@ -30,14 +30,14 @@ export const useGameStore = create<GameState>((set, get) => ({
   isCatching: false,
 
   setCurrentMap: (mapId: string) => {
-    const map = mapId === 'starter_village' ? STARTER_VILLAGE : STARTER_VILLAGE
+    const map = mapId === 'starter_village' ? STARTER_VILLAGE : FOREST
     const spawnPoint = map.spawnPoints[0] || { x: 0, y: 0 }
     set({ currentMap: mapId, playerPosition: spawnPoint })
   },
 
   movePlayer: (direction: Direction) => {
     set((state) => {
-      const map = state.currentMap === 'starter_village' ? STARTER_VILLAGE : STARTER_VILLAGE
+      const map = state.currentMap === 'starter_village' ? STARTER_VILLAGE : FOREST
       const newPosition = { ...state.playerPosition }
 
       switch (direction) {
@@ -59,6 +59,31 @@ export const useGameStore = create<GameState>((set, get) => ({
       const targetTile = map.tiles[newPosition.y]?.[newPosition.x]
       if (targetTile && !targetTile.walkable) {
         return state // Don't move if tile is not walkable
+      }
+
+      // Check for map transitions
+      const transition = map.transitions.find(
+        (t: { x: number; y: number; targetMap: string; targetX: number; targetY: number }) => t.x === newPosition.x && t.y === newPosition.y
+      )
+      
+      if (transition) {
+        // Switch to target map
+        const targetMap = transition.targetMap === 'starter_village' ? STARTER_VILLAGE : FOREST
+        const spawnPoint = targetMap.spawnPoints[0] || { x: 0, y: 0 }
+        
+        // Update online player position in database
+        const user = useAuthStore.getState().user
+        const username = useAuthStore.getState().username
+        if (user) {
+          import('../lib/supabase/realtime').then(({ updateOnlinePlayer }) => {
+            updateOnlinePlayer(user.id, username || 'Anonymous', spawnPoint.x, spawnPoint.y)
+          })
+        }
+        
+        return { 
+          currentMap: transition.targetMap, 
+          playerPosition: { x: transition.targetX, y: transition.targetY } 
+        }
       }
 
       // Update online player position in database
