@@ -1,6 +1,6 @@
 import { supabase } from './client'
 import type { CaughtPokemon } from '../types/pokemon'
-import { addPokemonPoints } from './profile'
+import { addExperience } from './profile'
 
 export async function catchPokemon(
   userId: string,
@@ -19,8 +19,8 @@ export async function catchPokemon(
     .single()
 
   if (!error) {
-    // Add 100 points for catching a pokemon
-    await addPokemonPoints(userId, 100)
+    // Add experience for catching a pokemon
+    await addExperience(userId, 100)
   }
 
   return { data, error }
@@ -61,8 +61,8 @@ export async function evolvePokemon(
     .eq('id', caughtPokemonId)
 
   if (!error) {
-    // Deduct 50 points for evolution
-    await addPokemonPoints(userId, -50)
+    // Deduct experience for evolution
+    await addExperience(userId, -50)
   }
 
   return { error }
