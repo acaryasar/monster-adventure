@@ -27,37 +27,41 @@ export async function updateProfile(
   return { data, error }
 }
 
-export async function addXP(userId: string, xpAmount: number): Promise<{ data: Profile | null; error: any }> {
+export async function addExperience(userId: string, xpAmount: number): Promise<{ data: Profile | null; error: any }> {
   const { data: currentProfile } = await getProfile(userId)
   
   if (!currentProfile) {
     return { data: null, error: 'Profile not found' }
   }
 
-  const newXP = currentProfile.xp + xpAmount
-  const newLevel = Math.floor(newXP / 100) + 1
+  const newExperience = currentProfile.experience + xpAmount
+  const newLevel = Math.floor(newExperience / 100) + 1
 
-  return updateProfile(userId, { xp: newXP, level: newLevel })
+  return updateProfile(userId, { experience: newExperience, level: newLevel })
 }
 
-export async function addPokeballs(userId: string, amount: number): Promise<{ data: Profile | null; error: any }> {
+export async function addCoins(userId: string, amount: number): Promise<{ data: Profile | null; error: any }> {
   const { data: currentProfile } = await getProfile(userId)
   
   if (!currentProfile) {
     return { data: null, error: 'Profile not found' }
   }
 
-  const newPokeballs = currentProfile.pokeballs + amount
-  return updateProfile(userId, { pokeballs: newPokeballs })
+  const newCoins = currentProfile.coins + amount
+  return updateProfile(userId, { coins: newCoins })
 }
 
-export async function addPokemonPoints(userId: string, amount: number): Promise<{ data: Profile | null; error: any }> {
+export async function addPremiumCoins(userId: string, amount: number): Promise<{ data: Profile | null; error: any }> {
   const { data: currentProfile } = await getProfile(userId)
   
   if (!currentProfile) {
     return { data: null, error: 'Profile not found' }
   }
 
-  const newPoints = currentProfile.pokemon_points + amount
-  return updateProfile(userId, { pokemon_points: newPoints })
+  const newPremiumCoins = currentProfile.premium_coins + amount
+  return updateProfile(userId, { premium_coins: newPremiumCoins })
+}
+
+export async function updateCurrentArea(userId: string, area: string): Promise<{ data: Profile | null; error: any }> {
+  return updateProfile(userId, { current_area: area })
 }
