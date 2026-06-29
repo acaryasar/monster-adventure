@@ -181,7 +181,7 @@ export const getCreaturesByHabitat = (habitat: string): Creature[] => {
 
 export const getRandomCreature = (habitat?: string): Creature => {
   const availableCreatures = habitat 
-    ? getCreaturesByHabitat(habit)
+    ? getCreaturesByHabitat(habitat)
     : CREATURES
   
   const randomIndex = Math.floor(Math.random() * availableCreatures.length)
